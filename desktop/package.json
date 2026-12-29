@@ -1,0 +1,14 @@
+{
+  "name": "colorpicker-electrobun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-ui": "electrobun prepare && bun stage.ts",
+    "dev": "bun run prepare-ui && electrobun dev",
+    "pack": "bun run prepare-ui && electrobun build --env=stable",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "electrobun": "2.0.8"
+  }
+}

@@ -41,27 +41,32 @@ window.api.on("deleteColor", () => deleteColor());
 window.api.on("deleteCategory", () => deleteCategory());
 
 function initColorsbook(colorsbook, activeAt) {
-  let categories = "";
-  for (let category in colorsbook) {
-    if (category === activeAt || !categoryActive) {
-      categoryActive = category;
-      initColors(colorsbook[category]);
-      categories += `<li title="${category}" class="active" style="background: ${colorsbook[category][0]}">${category}</li>`;
-    } else {
-      categories += `<li title="${category}" style="background: ${colorsbook[category][0]}">${category}</li>`;
-    }
+  const container = document.querySelector("#categories");
+  const names = Object.keys(colorsbook);
+  categoryActive = names.includes(activeAt) ? activeAt : names[0];
+  container.replaceChildren();
+  for (let category of names) {
+    const item = document.createElement("li");
+    item.title = item.textContent = category;
+    if (category === categoryActive) item.classList.add("active");
+    item.style.backgroundColor = colorsbook[category][0] || "";
+    container.append(item);
   }
-  categories += '<li id="new-categorie"><i class="fa fa-plus"></i></li>';
-  document.querySelector("#categories").innerHTML = categories;
+  container.insertAdjacentHTML("beforeend", '<li id="new-categorie"><i class="fa fa-plus"></i></li>');
+  initColors(colorsbook[categoryActive] || []);
 }
 
 function initColors(colors) {
-  let list = "";
+  const list = document.querySelector("#colors");
+  list.replaceChildren();
   for (let color of colors) {
-    list += `<li class="color" title="${color}" style="background: ${color}"</li>`;
+    const item = document.createElement("li");
+    item.className = "color";
+    item.title = color;
+    item.style.backgroundColor = color;
+    list.append(item);
   }
-  list += '<li id="new-color"><i class="fa fa-plus"></i></li>';
-  document.querySelector("#colors").innerHTML = list;
+  list.insertAdjacentHTML("beforeend", '<li id="new-color"><i class="fa fa-plus"></i></li>');
 
   for (let color of document.querySelectorAll(".color")) {
     color.addEventListener("click", (event) => {
@@ -80,7 +85,7 @@ function initColors(colors) {
 }
 
 function addColor(color) {
-  if (!categoryActive) { categoryActive = Object.values(colorsbook).length - 1; }
+  if (!categoryActive) { categoryActive = "flat"; colorsbook.flat = []; }
   colorsbook[categoryActive].push(color);
   initColorsbook(colorsbook, categoryActive);
   initEvents();
@@ -89,13 +94,15 @@ function addColor(color) {
 
 function deleteColor() {
   let pos = colorsbook[categoryActive].indexOf(colorFocused);
-  colorsbook[categoryActive].splice(pos, 1);
+  if (pos !== -1) colorsbook[categoryActive].splice(pos, 1);
   initColorsbook(colorsbook, categoryActive);
   initEvents();
   saveColorsbook();
 }
 
 function addCategory(name) {
+  name = name.trim();
+  if (!name || /[<>"\x00-\x1f]/.test(name) || name in colorsbook) return;
   colorsbook[name] = [];
   categoryActive = name;
   initColorsbook(colorsbook, name);
@@ -104,7 +111,7 @@ function addCategory(name) {
 }
 
 function deleteCategory() {
-  colorsbook[categoryFocused] = undefined;
+  delete colorsbook[categoryFocused];
   categoryActive = false;
   initColorsbook(colorsbook);
   initEvents();
@@ -119,6 +126,7 @@ function initEvents() {
   let categories = document.querySelectorAll("#categories li");
   for (let category of categories) {
     category.addEventListener("contextmenu", function (event) {
+      if (this.id === "new-categorie") return;
       categoryFocused = this.title;
       cm.openMenu("categoryMenu");
     });

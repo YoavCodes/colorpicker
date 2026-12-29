@@ -6,8 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 let storage;
-let template;
-let defaultStorage;
+const defaultStorage = require("./defaults")();
 
 /**
  * [init - init storage]
@@ -111,95 +110,6 @@ let reset = () => {
   electronStorage.remove("colorpicker");
   storage = defaultStorage;
   save();
-};
-
-/**
- * [platform - get actual platfom]
- * @return {string} [actual platform]
- */
-let platform = () => {
-  switch (process.platform) {
-    case "darwin":
-      return "darwin";
-    case "win32":
-      return "windows";
-    case "linux":
-      return "linux";
-    case "freebsd":
-      return "linux";
-    case "sunos":
-      return "linux";
-    default:
-      return "darwin";
-  }
-};
-
-/**
- * [template - default settings for each platform]
- * @type {Object}
- */
-template = {
-  windows: {
-    buttonsPosition: "right",
-    buttonsType: "windows",
-  },
-  darwin: {
-    buttonsPosition: "left",
-    buttonsType: "osx",
-  },
-  linux: {
-    buttonsPosition: "right",
-    buttonsType: "linux",
-  },
-};
-
-/**
- * [defaultStorage - default storage]
- * @type {Object}
- */
-defaultStorage = {
-  colorpicker: {
-    tools: ["top", "picker", "tags", "shade", "settings"],
-    size: { width: 440, height: 150 },
-    buttonsPosition: template[platform()].buttonsPosition,
-    buttonsType: template[platform()].buttonsType,
-    lastColor: "#00AEEF",
-    history: [],
-    colorfullApp: false,
-  },
-  colorsbook: {
-    colors: {
-      flat: [
-        "#2196F3",
-        "#00BCD4",
-        "#4CAF50",
-        "#8BC34A",
-        "#FFEB3B",
-        "#FF9800",
-        "#FF5722",
-        "#F44336",
-        "#673AB7",
-        "#3F51B5",
-        "#607D8B",
-      ],
-      pastel: [
-        "#7E93C8",
-        "#8FC1E2",
-        "#AFBBE3",
-        "#EFCAC4",
-        "#E19494",
-        "#F8AF85",
-        "#F9C48C",
-        "#C2BB9B",
-        "#B0D9CD",
-        "#6B8790",
-        "#AC94C9",
-      ],
-    },
-  },
-  picker: {
-    realTime: true,
-  },
 };
 
 module.exports = {

@@ -38,7 +38,7 @@ window.api.on("shortNegative", () => cp.setNegativeColor());
 window.api.on("shortPin", () => togglePin());
 window.api.on("shortShading", () => toggleShading());
 window.api.on("shortRandom", () => toggleRandom());
-window.api.on("shortApply", () => applyColor());
+window.api.on("shortApply", () => window.api.send("applyClipboard"));
 
 window.api.on("hasLooseFocus", (event, looseFocus) =>
   document.querySelector("html").classList.toggle("blured", looseFocus)
@@ -101,12 +101,15 @@ function changebuttonsType(type) {
 }
 
 function togglePin() {
-  let bool = document.querySelector("#top_button").classList.toggle("active");
+  const bool = !cp.pinned;
+  cp.pinned = bool;
+  document.querySelector("#top_button")?.classList.toggle("active", bool);
   window.api.send("setOnTop", bool);
 }
 
 function toggleShading() {
-  let bool = document.querySelector("#shade_button").classList.toggle("active");
+  const bool = !cp.isShadingActive;
+  document.querySelector("#shade_button")?.classList.toggle("active", bool);
   if (bool) { cp.changeShading(); }
   cp.isShadingActive = bool;
   window.api.send("shadingActive", bool);
@@ -209,6 +212,7 @@ function initEvents() {
     if (alpha === "0.") { return; }
     if (alpha === "1.") { return cp.setNewAlphaColor(1); }
     if (isNaN(alpha) || alpha.length > 4) { return cp.setNewAlphaColor(0); }
+    alpha = Number(alpha);
     if (alpha > 1) { alpha = 1; }
     if (alpha < 0) { alpha = 0; }
     cp.setNewAlphaColor(alpha);
@@ -216,7 +220,7 @@ function initEvents() {
 
   document.querySelector("#hex_value").oninput = function () {
     let hex = this.value.replace("#", "");
-    if (hex.length !== 6) { return; }
+    if (!/^[a-f0-9]{6}$/i.test(hex)) { return; }
     cp.setNewColor(hex);
   };
 
